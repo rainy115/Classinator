@@ -7,7 +7,6 @@
 }
 
 .heading {
-	flex: 1;
 	margin: 0 0 14px;
 	padding: 10px 14px;
 	border-radius: 4px;
@@ -16,12 +15,6 @@
 	font-size: 20px;
 	font-weight: 600;
 	text-align: left;
-}
-
-.headingRow {
-	display: flex;
-	align-items: flex-start;
-	gap: 10px;
 }
 
 .message {
@@ -97,15 +90,6 @@
 }
 
 @media (max-width: 480px) {
-	.headingRow {
-		align-items: flex-start;
-		flex-wrap: wrap;
-	}
-
-	.heading {
-		flex-basis: 100%;
-	}
-
 	.deadlines {
 		margin-top: 20px;
 		padding: 0 12px;

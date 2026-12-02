@@ -26,15 +26,27 @@ export default class ClaudiaService {
     const openAssignments = assignments.filter((assignment) => !assignment.completed);
 
     const skillName = Object.keys(SKILLS).find(
-	(key) => SKILLS[key].question.toLowerCase() === question.trim().toLowerCase()
-);
+      (key) => SKILLS[key].question.toLowerCase() === question.trim().toLowerCase()
+    );
 
-if (!skillName)
-{
-	throw new Error("Unsupported Claudia question.");
-}
+    let prompt;
 
-const prompt = buildPrompt(skillName, openAssignments, events);
+    if (skillName) {
+      prompt = buildPrompt(skillName, openAssignments, events);
+    } else {
+      prompt = `You are Claudia, a study assistant for George Mason University students. Answer in a few short sentences, plain text, be intuitive for students and helpful.
+do not introduce yourself.
+  Today is ${new Date().toDateString()}.
+
+Assignments:
+${openAssignments.map(formatAssignment).join("\n")}
+
+Events:
+${events.map(formatEvent).join("\n")}
+
+Question: ${question}`;
+    }
+
 
     return this.aiClient.ask(prompt);
   }

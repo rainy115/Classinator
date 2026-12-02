@@ -316,6 +316,18 @@ export default function Calendar() {
     }
   }
 
+  async function askClaudia(question) {
+    const response = await fetch("/api/claudia", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ question }),
+    });
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error ?? "Claudia encountered an error, please try again.");
+
+    return result.answer;
+  }
+
 
 
 
@@ -439,6 +451,7 @@ export default function Calendar() {
         isLoading={isLoadingAssignments}
         error={assignmentError}
         onToggleTask={toggleTask}
+        onAskClaudia={askClaudia}
       />
     <AddAssignmentPopup
       isOpen={showAssignmentPopup}

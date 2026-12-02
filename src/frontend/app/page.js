@@ -6,7 +6,6 @@ import interactionPlugin from "@fullcalendar/react/interaction";
 import themePlugin from "@fullcalendar/react/themes/monarch"; // YOUR THEME
 import timeGridPlugin from "@fullcalendar/react/timegrid";
 import { useEffect, useState } from "react";
-import styles from "./page.module.css";
 
 import EventForm from "../components/EventForm";
 
@@ -370,10 +369,6 @@ export default function Calendar() {
 
   return (
     <>
-    <header className={styles.brandHeader}>
-      <span className={styles.brandMark} aria-hidden="true">C</span>
-      <span>Classinator</span>
-    </header>
     <FullCalendar
       plugins={[themePlugin, dayGridPlugin, timeGridPlugin, interactionPlugin]}
       initialView="dayGridMonth"

@@ -1,6 +1,5 @@
 "use client";
 
-import ClaudiaAssistant from "./ClaudiaAssistant";
 import styles from "./TasksDueView.module.css";
 
 function formatDueDate(dateString) {
@@ -11,17 +10,14 @@ function formatDueDate(dateString) {
 	});
 }
 
-export default function TasksDueView({ tasks, isLoading, error, onToggleTask, onAskClaudia }) {
+export default function TasksDueView({ tasks, isLoading, error, onToggleTask }) {
 	const sortedTasks = [...tasks].sort((first, second) =>
 		first.dueDate.localeCompare(second.dueDate)
 	);
 
 	return (
 		<section className={styles.deadlines}>
-			<div className={styles.headingRow}>
-				<h1 className={styles.heading}>Upcoming Deadlines</h1>
-				<ClaudiaAssistant onAsk={onAskClaudia} />
-			</div>
+			<h1 className={styles.heading}>Upcoming Deadlines</h1>
 			{error && <p className={styles.message} role="alert">{error}</p>}
 			{!error && isLoading && <p className={styles.message} role="status">Loading assignments...</p>}
 			{!error && !isLoading && sortedTasks.length === 0 && (

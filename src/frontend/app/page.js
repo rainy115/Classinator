@@ -6,6 +6,7 @@ import interactionPlugin from "@fullcalendar/react/interaction";
 import themePlugin from "@fullcalendar/react/themes/monarch"; // YOUR THEME
 import timeGridPlugin from "@fullcalendar/react/timegrid";
 import { useEffect, useState } from "react";
+import styles from "./page.module.css";
 
 import EventForm from "../components/EventForm";
 
@@ -315,6 +316,18 @@ export default function Calendar() {
     }
   }
 
+  async function askClaudia(question) {
+    const response = await fetch("/api/claudia", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ question }),
+    });
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error ?? "Claudia encountered an error, please try again.");
+
+    return result.answer;
+  }
+
 
 
 
@@ -369,6 +382,10 @@ export default function Calendar() {
 
   return (
     <>
+    <header className={styles.brandHeader}>
+      <span className={styles.brandMark} aria-hidden="true">C</span>
+      <span>Classinator</span>
+    </header>
     <FullCalendar
       plugins={[themePlugin, dayGridPlugin, timeGridPlugin, interactionPlugin]}
       initialView="dayGridMonth"
@@ -434,6 +451,7 @@ export default function Calendar() {
         isLoading={isLoadingAssignments}
         error={assignmentError}
         onToggleTask={toggleTask}
+        onAskClaudia={askClaudia}
       />
     <AddAssignmentPopup
       isOpen={showAssignmentPopup}

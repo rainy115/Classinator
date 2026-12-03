@@ -17,8 +17,10 @@ export const SKILLS = {
 		instructions: `
 Review the student’s assignments. Determine which assignment should be completed first based on how soon the assignment is due, its priority level, and its difficulty if provided, otherwise infer based on the assignments title.
 Response format:
-Recommended Assignment: [Assignment title]
-Reason: [Brief Explanation]
+**Recommended Assignment:** [Assignment title]
+
+**Reason:** [Brief Explanation]
+Put the reason on its own line below the recommended assignment. Do not place both labels on the same line.
 
 If there are no unfinished assignments, explain that there is nothing to prioritize, and that the student is all caught up!
 	`
@@ -47,17 +49,17 @@ Review all the student’s unfinished assignments and scheduled events. Your goa
 Response Format:
 Prioritized study plan:
 
-1. [Assignment Title]
+1. [Assignment Title] | [Course Name]
 Priority: [High/Med/Low]
 Deadline: [Due Date]
 Reason: [Why this assignment ranks here]
 
-2. [Assignment Title]
+2. [Assignment Title] | [Course Name]
 Priority: [High/Med/Low]
 Deadline: [Due Date]
 Reason: [Why this assignment ranks here]
 
-Continue until all the unfinished assignments have been ranked, limited to 10 assignments max. If there are no unfinished assignments, explain that there is nothing to schedule. Keep the response concise.
+Continue until all the unfinished assignments have been ranked, limited to 10 assignments max. Number the assignments sequentially as 1, 2, 3, and so on; never restart the numbering. Include each assignment's course name so the app can match it to the saved record. If there are no unfinished assignments, explain that there is nothing to schedule. Keep the response concise.
 		`
 	}
 };

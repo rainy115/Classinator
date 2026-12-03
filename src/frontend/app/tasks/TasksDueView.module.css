@@ -1,3 +1,151 @@
+.priorityPanel {
+	width: 100%;
+	margin: 18px 0 0;
+	padding: 0 20px;
+	color: #263630;
+	font-family: var(--font-geist-sans), sans-serif;
+}
+
+.priorityHeading {
+	margin: 0;
+	padding: 10px 14px;
+	border: 1px solid #bdbdbd;
+	border-bottom: 0;
+	background: #f1f1f1;
+	color: #263630;
+	font-size: 18px;
+	font-weight: 600;
+}
+
+.outdated {
+	color: #9a5700;
+	font-size: 13px;
+	font-weight: 500;
+}
+
+.priorityItems {
+	display: grid;
+	gap: 10px;
+	margin: 0;
+	padding: 14px;
+	border: 1px solid #bdbdbd;
+	list-style: none;
+}
+
+.priorityItem {
+	display: grid;
+	min-height: 72px;
+	grid-template-columns: minmax(0, 1fr) auto;
+	grid-template-rows: auto 1fr;
+	align-items: center;
+	column-gap: 10px;
+	padding: 10px 14px;
+	border: 1px solid #bcbcbc;
+	border-radius: 14px;
+	background: #f2f2f2;
+}
+
+.priorityDueDate {
+	grid-column: 1 / -1;
+	color: #444;
+	font-size: 12px;
+	text-align: right;
+}
+
+.priorityAssignment {
+	display: flex;
+	grid-column: 1;
+	grid-row: 2;
+	min-width: 0;
+	flex-wrap: wrap;
+	gap: 5px;
+	align-items: baseline;
+}
+
+.priorityTitle {
+	overflow-wrap: anywhere;
+	color: #263630;
+	font-size: 14px;
+	font-weight: 600;
+}
+
+.priorityCourse {
+	color: #59655f;
+	font-size: 13px;
+}
+
+.priorityCourse::before {
+	margin-right: 5px;
+	content: "|";
+}
+
+.priorityInfoWrap {
+	position: relative;
+	display: grid;
+	grid-column: 2;
+	grid-row: 2;
+	place-items: center;
+	justify-self: end;
+}
+
+.priorityInfo {
+	display: grid;
+	width: 20px;
+	height: 20px;
+	place-items: center;
+	padding: 0;
+	border: 1px solid #555;
+	border-radius: 50%;
+	background: transparent;
+	color: #333;
+	cursor: help;
+	font-family: Georgia, serif;
+	font-size: 13px;
+	font-style: italic;
+}
+
+.priorityInfo:focus-visible {
+	outline: 2px solid #245c4b;
+	outline-offset: 2px;
+}
+
+.priorityTooltip {
+	position: absolute;
+	right: 0;
+	bottom: calc(100% + 8px);
+	z-index: 5;
+	width: min(280px, 70vw);
+	padding: 9px 11px;
+	border-radius: 6px;
+	background: #292929;
+	box-shadow: 0 3px 12px rgb(0 0 0 / 22%);
+	color: #fff;
+	font-size: 12px;
+	font-style: normal;
+	font-weight: 400;
+	line-height: 1.45;
+	text-align: left;
+	white-space: normal;
+	visibility: hidden;
+	opacity: 0;
+	transition: opacity 120ms ease;
+}
+
+.priorityInfoWrap:hover .priorityTooltip,
+.priorityInfoWrap:focus-within .priorityTooltip {
+	visibility: visible;
+	opacity: 1;
+}
+
+.priorityError {
+	margin: 0;
+	padding: 12px 14px;
+	border: 1px solid #c88;
+	background: #fff4f4;
+	color: #981f1f;
+	font-size: 13px;
+}
+
 .deadlines {
 	width: 100%;
 	margin: 28px 0;
@@ -108,6 +256,10 @@
 
 	.deadlines {
 		margin-top: 20px;
+		padding: 0 12px;
+	}
+
+	.priorityPanel {
 		padding: 0 12px;
 	}
 

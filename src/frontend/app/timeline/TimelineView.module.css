@@ -55,13 +55,14 @@
 
 .backButton {
 	padding: 10px 20px;
-	border: 1px solid var(--fc-monarch-strong-border);
+	border: 1px solid #9ca7a1;
 	border-radius: 999px;
-	background: none;
+	background: #f1f1f1;
+	color: #263630;
 	font-size: 14px;
 	cursor: pointer;
 }
 
 .backButton:hover {
-	background: var(--fc-monarch-muted);
+	background: #e1e8e3;
 }

@@ -60,6 +60,13 @@ function dateTimeString(date) {
   return `${dateKey(date)}T${String(date.getHours()).padStart(2, "0")}:${String(date.getMinutes()).padStart(2, "0")}:00`;
 }
 
+function oneMinuteAfter(dateTime) {
+  const end = new Date(dateTime);
+  if (Number.isNaN(end.getTime())) return undefined;
+  end.setMinutes(end.getMinutes() + 1);
+  return dateTimeString(end);
+}
+
 function intervalsForDay(dayKey, events) {
   const day = dateFromKey(dayKey);
   const dayStart = day.getTime();
@@ -222,6 +229,9 @@ export default function Calendar() {
 
   const [isLoadingAssignments, setIsLoadingAssignments] = useState(true);
   const [assignmentError, setAssignmentError] = useState("");
+  const [priorityList, setPriorityList] = useState(null);
+  const [priorityLoading, setPriorityLoading] = useState(false);
+  const [priorityError, setPriorityError] = useState("");
   const [editingEvent, setEditingEvent] = useState(null);
   const [showAssignmentPopup, setShowAssignmentPopup] = useState(false);
   const [editingAssignment, setEditingAssignment] = useState(null);
@@ -269,6 +279,24 @@ export default function Calendar() {
     return () => { active = false; };
   }, []);
 
+  useEffect(() => {
+    let active = true;
+    fetch("/api/priorities")
+      .then(async (response) => {
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error ?? "Unable to load the priority list.");
+        return result.priorityList;
+      })
+      .then((savedPriorityList) => {
+        if (active && savedPriorityList) setPriorityList(savedPriorityList);
+      })
+      .catch((error) => {
+        if (active) console.error("Unable to load saved priority list:", error);
+      });
+
+    return () => { active = false; };
+  }, []);
+
 
 
 
@@ -279,13 +307,17 @@ export default function Calendar() {
       color: "#6750A4",
     })),
 
-    ...assignments.map((assignment) => ({
-      id: `assignment-${assignment.id}`,
-      title: `${assignment.course}: ${assignment.title}`,
-      start: assignment.dueAt || assignment.dueDate,
-      color: assignment.completed ? "#9ba6a2" : "#28644f",
-      extendedProps: { type: "assignmentDue", assignmentId: assignment.id },
-    })),
+    ...assignments.map((assignment) => {
+      const dueAt = assignment.dueAt || assignment.dueDate;
+      return {
+        id: `assignment-${assignment.id}`,
+        title: `${assignment.course}: ${assignment.title}`,
+        start: dueAt,
+        ...(dueAt?.includes("T") ? { end: oneMinuteAfter(dueAt) } : {}),
+        color: assignment.completed ? "#9ba6a2" : "#28644f",
+        extendedProps: { type: "assignmentDue", assignmentId: assignment.id },
+      };
+    }),
     ...buildStudyCalendarEvents(assignments, events),
   ];
 
@@ -317,15 +349,42 @@ export default function Calendar() {
   }
 
   async function askClaudia(question) {
-    const response = await fetch("/api/claudia", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ question }),
-    });
-    const result = await response.json();
-    if (!response.ok) throw new Error(result.error ?? "Claudia encountered an error, please try again.");
+    const isStudyPlanQuestion = question.trim().toLowerCase() === "help me plan my study time.";
+    if (isStudyPlanQuestion) {
+      setPriorityLoading(true);
+      setPriorityError("");
+    }
 
-    return result.answer;
+    try {
+      const response = await fetch("/api/claudia", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ question }),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error ?? "Claudia encountered an error, please try again.");
+
+      if (isStudyPlanQuestion) {
+        try {
+          const priorityResponse = await fetch("/api/priorities", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ answer: result.answer }),
+          });
+          const priorityResult = await priorityResponse.json();
+          if (!priorityResponse.ok) {
+            throw new Error(priorityResult.error ?? "Unable to save the priority list.");
+          }
+          setPriorityList(priorityResult.priorityList);
+        } catch (error) {
+          setPriorityError(error.message || "Unable to save the priority list.");
+        }
+      }
+
+      return result.answer;
+    } finally {
+      if (isStudyPlanQuestion) setPriorityLoading(false);
+    }
   }
 
 
@@ -376,16 +435,31 @@ export default function Calendar() {
 
  
 
-  if (showTimeline) {
-    return <TimelineView tasks={assignments} events={events} onBack={() => setShowTimeline(false)} />;
-  }
-
   return (
-    <>
-    <header className={styles.brandHeader}>
-      <span className={styles.brandMark} aria-hidden="true">C</span>
-      <span>Classinator</span>
-    </header>
+    <div className={styles.page}>
+      <header className={styles.brandHeader}>
+        <span>Classinator</span>
+      </header>
+
+      <div className={styles.workspace}>
+        <aside className={styles.sidebar}>
+          <nav aria-label="Main menu">
+            <ul className={styles.navList}>
+              <li><span className={styles.navItem}>Home</span></li>
+              <li><span className={`${styles.navItem} ${styles.currentNavItem}`} aria-current="page">Calendar</span></li>
+              <li><span className={styles.navItem}>Assignments</span></li>
+              <li><span className={styles.navItem}>Courses</span></li>
+              <li><span className={styles.navItem}>Settings</span></li>
+            </ul>
+          </nav>
+        </aside>
+
+        <main className={styles.content}>
+          {showTimeline ? (
+            <TimelineView tasks={assignments} events={events} onBack={() => setShowTimeline(false)} />
+          ) : (
+            <>
+              <section className={styles.calendarPanel} aria-label="Calendar">
     <FullCalendar
       plugins={[themePlugin, dayGridPlugin, timeGridPlugin, interactionPlugin]}
       initialView="dayGridMonth"
@@ -410,6 +484,7 @@ export default function Calendar() {
         }
       }}
     />
+              </section>
     {showAddMenu && (
       
       <div className="add-menu">
@@ -452,13 +527,21 @@ export default function Calendar() {
         error={assignmentError}
         onToggleTask={toggleTask}
         onAskClaudia={askClaudia}
+        priorityList={priorityList}
+        priorityLoading={priorityLoading}
+        priorityError={priorityError}
       />
+            </>
+          )}
+        </main>
+      </div>
+
     <AddAssignmentPopup
       isOpen={showAssignmentPopup}
       initialAssignment={editingAssignment}
       onClose={() => setShowAssignmentPopup(false)}
       onSaved={handleAssignmentSaved}
     />
-  </>
+    </div>
   );
 } 

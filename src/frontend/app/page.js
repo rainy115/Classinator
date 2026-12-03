@@ -229,6 +229,9 @@ export default function Calendar() {
 
   const [isLoadingAssignments, setIsLoadingAssignments] = useState(true);
   const [assignmentError, setAssignmentError] = useState("");
+  const [priorityList, setPriorityList] = useState(null);
+  const [priorityLoading, setPriorityLoading] = useState(false);
+  const [priorityError, setPriorityError] = useState("");
   const [editingEvent, setEditingEvent] = useState(null);
   const [showAssignmentPopup, setShowAssignmentPopup] = useState(false);
   const [editingAssignment, setEditingAssignment] = useState(null);
@@ -273,6 +276,24 @@ export default function Calendar() {
       .catch((error) => {
         if (active) console.error("Unable to load calendar events:", error);
       });
+    return () => { active = false; };
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    fetch("/api/priorities")
+      .then(async (response) => {
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error ?? "Unable to load the priority list.");
+        return result.priorityList;
+      })
+      .then((savedPriorityList) => {
+        if (active && savedPriorityList) setPriorityList(savedPriorityList);
+      })
+      .catch((error) => {
+        if (active) console.error("Unable to load saved priority list:", error);
+      });
+
     return () => { active = false; };
   }, []);
 
@@ -328,15 +349,42 @@ export default function Calendar() {
   }
 
   async function askClaudia(question) {
-    const response = await fetch("/api/claudia", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ question }),
-    });
-    const result = await response.json();
-    if (!response.ok) throw new Error(result.error ?? "Claudia encountered an error, please try again.");
+    const isStudyPlanQuestion = question.trim().toLowerCase() === "help me plan my study time.";
+    if (isStudyPlanQuestion) {
+      setPriorityLoading(true);
+      setPriorityError("");
+    }
 
-    return result.answer;
+    try {
+      const response = await fetch("/api/claudia", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ question }),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error ?? "Claudia encountered an error, please try again.");
+
+      if (isStudyPlanQuestion) {
+        try {
+          const priorityResponse = await fetch("/api/priorities", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ answer: result.answer }),
+          });
+          const priorityResult = await priorityResponse.json();
+          if (!priorityResponse.ok) {
+            throw new Error(priorityResult.error ?? "Unable to save the priority list.");
+          }
+          setPriorityList(priorityResult.priorityList);
+        } catch (error) {
+          setPriorityError(error.message || "Unable to save the priority list.");
+        }
+      }
+
+      return result.answer;
+    } finally {
+      if (isStudyPlanQuestion) setPriorityLoading(false);
+    }
   }
 
 
@@ -479,6 +527,9 @@ export default function Calendar() {
         error={assignmentError}
         onToggleTask={toggleTask}
         onAskClaudia={askClaudia}
+        priorityList={priorityList}
+        priorityLoading={priorityLoading}
+        priorityError={priorityError}
       />
             </>
           )}

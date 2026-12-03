@@ -14,6 +14,17 @@ function formatEvent(event) {
   return `- ${event.title}, ${event.start} to ${event.end}`;
 }
 
+function numberStudyPlanItems(answer) {
+  let rank = 0;
+  return String(answer).split(/\r?\n/).map((line) => {
+    const item = line.match(/^(\s*)\d+[.)](\s+)(.+)$/);
+    if (!item) return line;
+
+    rank += 1;
+    return `${item[1]}${rank}.${item[2]}${item[3]}`;
+  }).join("\n");
+}
+
 export default class ClaudiaService {
   constructor(aiClient = new GeminiClient()) {
     this.aiClient = aiClient;
@@ -48,6 +59,7 @@ Question: ${question}`;
     }
 
 
-    return this.aiClient.ask(prompt);
+    const answer = await this.aiClient.ask(prompt);
+    return skillName === "studyPlan" ? numberStudyPlanItems(answer) : answer;
   }
 }

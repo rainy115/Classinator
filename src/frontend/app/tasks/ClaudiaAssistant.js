@@ -89,13 +89,14 @@ function renderMarkdown(markdown) {
     }
 
     if (/^\d+[.)]\s+/.test(line)) {
+      const orderedStart = Number(line.match(/^(\d+)[.)]/)?.[1] ?? 1);
       const items = [];
       while (index < lines.length && /^\s*\d+[.)]\s+/.test(lines[index])) {
         items.push(lines[index].replace(/^\s*\d+[.)]\s+/, ""));
         index += 1;
       }
       blocks.push(
-        <ol key={`ordered-${blocks.length}`}>
+        <ol key={`ordered-${blocks.length}`} start={orderedStart}>
           {items.map((item, itemIndex) => (
             <li key={itemIndex}>{renderInlineMarkdown(item)}</li>
           ))}

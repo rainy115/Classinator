@@ -387,16 +387,31 @@ export default function Calendar() {
 
  
 
-  if (showTimeline) {
-    return <TimelineView tasks={assignments} events={events} onBack={() => setShowTimeline(false)} />;
-  }
-
   return (
-    <>
-    <header className={styles.brandHeader}>
-      <span className={styles.brandMark} aria-hidden="true">C</span>
-      <span>Classinator</span>
-    </header>
+    <div className={styles.page}>
+      <header className={styles.brandHeader}>
+        <span>Classinator</span>
+      </header>
+
+      <div className={styles.workspace}>
+        <aside className={styles.sidebar}>
+          <nav aria-label="Main menu">
+            <ul className={styles.navList}>
+              <li><span className={styles.navItem}>Home</span></li>
+              <li><span className={`${styles.navItem} ${styles.currentNavItem}`} aria-current="page">Calendar</span></li>
+              <li><span className={styles.navItem}>Assignments</span></li>
+              <li><span className={styles.navItem}>Courses</span></li>
+              <li><span className={styles.navItem}>Settings</span></li>
+            </ul>
+          </nav>
+        </aside>
+
+        <main className={styles.content}>
+          {showTimeline ? (
+            <TimelineView tasks={assignments} events={events} onBack={() => setShowTimeline(false)} />
+          ) : (
+            <>
+              <section className={styles.calendarPanel} aria-label="Calendar">
     <FullCalendar
       plugins={[themePlugin, dayGridPlugin, timeGridPlugin, interactionPlugin]}
       initialView="dayGridMonth"
@@ -421,6 +436,7 @@ export default function Calendar() {
         }
       }}
     />
+              </section>
     {showAddMenu && (
       
       <div className="add-menu">
@@ -464,12 +480,17 @@ export default function Calendar() {
         onToggleTask={toggleTask}
         onAskClaudia={askClaudia}
       />
+            </>
+          )}
+        </main>
+      </div>
+
     <AddAssignmentPopup
       isOpen={showAssignmentPopup}
       initialAssignment={editingAssignment}
       onClose={() => setShowAssignmentPopup(false)}
       onSaved={handleAssignmentSaved}
     />
-  </>
+    </div>
   );
 } 

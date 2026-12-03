@@ -1,18 +1,12 @@
 //Ricky - claudia business 
 //Shiv - added prompts and skills
 
+import { buildAiRequest } from "../ai/buildAiRequest";
 import { createAssignmentApi } from "../assignment/createAssignmentApi";
 import createEventApi from "../event/createEventApi";
 import GeminiClient from "./GeminiClient";
 import { buildPrompt, SKILLS } from "@/claudiaPrompts";
 
-function formatAssignment(assignment) {
-  return `- ${assignment.course?.name}: ${assignment.title}, due ${assignment.dueDate}, priority ${assignment.priority}, difficulty ${assignment.difficulty}/10, notes: ${assignment.notes}`;
-}
-
-function formatEvent(event) {
-  return `- ${event.title}, ${event.start} to ${event.end}`;
-}
 
 function numberStudyPlanItems(answer) {
   let rank = 0;
@@ -35,7 +29,8 @@ export default class ClaudiaService {
     const events = await createEventApi().getEvents();
 
     const openAssignments = assignments.filter((assignment) => !assignment.completed);
-
+    const aiRequest = buildAiRequest(question, openAssignments, events);
+    
     const skillName = Object.keys(SKILLS).find(
       (key) => SKILLS[key].question.toLowerCase() === question.trim().toLowerCase()
     );
@@ -43,20 +38,15 @@ export default class ClaudiaService {
     let prompt;
 
     if (skillName) {
-      prompt = buildPrompt(skillName, openAssignments, events);
+      prompt = buildPrompt(skillName, aiRequest.assignments, aiRequest.events);
     } else {
       prompt = `You are Claudia, a study assistant for George Mason University students. Answer in a few short sentences, plain text, be intuitive for students and helpful.
 do not introduce yourself.
   Today is ${new Date().toDateString()}.
 
-Assignments:
-${openAssignments.map(formatAssignment).join("\n")}
-
-Events:
-${events.map(formatEvent).join("\n")}
-
-Question: ${question}`;
-    }
+  Student data and question:
+  ${JSON.stringify(aiRequest, null, 2)}`;
+}
 
 
     const answer = await this.aiClient.ask(prompt);

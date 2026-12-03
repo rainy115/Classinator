@@ -1,9 +1,10 @@
 export default class PriorityList {
-  constructor({ generatedAt = new Date(), items = [] } = {}) {
+  constructor({ generatedAt = new Date(), items = [], sourceAssignments = [] } = {}) {
     this.id = "latest";
     this.title = "Generated Assignment Ranking Priority List";
     this.generatedAt = generatedAt instanceof Date ? generatedAt : new Date(generatedAt);
     this.items = items;
+    this.sourceAssignments = sourceAssignments;
   }
 
   toDocument() {
@@ -11,6 +12,7 @@ export default class PriorityList {
       title: this.title,
       generatedAt: this.generatedAt,
       items: this.items,
+      sourceAssignments: this.sourceAssignments,
     };
   }
 

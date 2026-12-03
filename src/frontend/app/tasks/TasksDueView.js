@@ -11,6 +11,19 @@ function formatDueDate(dateString) {
 	});
 }
 
+function isPriorityListOutdated(priorityList, tasks) {
+	if (!Array.isArray(priorityList?.sourceAssignments)) return true;
+
+	const openTasks = tasks.filter((task) => !task.completed);
+	if (openTasks.length !== priorityList.sourceAssignments.length) return true;
+
+	return priorityList.sourceAssignments.some((savedAssignment) => {
+		const current = openTasks.find((task) => task.id === savedAssignment.id);
+		const updatedAt = current?.updatedAt ? new Date(current.updatedAt).toISOString() : "";
+		return !current || updatedAt !== savedAssignment.updatedAt;
+	});
+}
+
 export default function TasksDueView({
 	tasks,
 	isLoading,
@@ -24,6 +37,7 @@ export default function TasksDueView({
 	const sortedTasks = [...tasks].sort((first, second) =>
 		first.dueDate.localeCompare(second.dueDate)
 	);
+	const priorityIsOutdated = priorityList && !isLoading && isPriorityListOutdated(priorityList, tasks);
 
 	return (
 		<>
@@ -31,6 +45,7 @@ export default function TasksDueView({
 				<section className={styles.priorityPanel} aria-labelledby="priority-list-heading">
 					<h2 className={styles.priorityHeading} id="priority-list-heading">
 						Generated Assignment Ranking Priority List
+						{priorityIsOutdated && <span className={styles.outdated}> (Outdated)</span>}
 					</h2>
 					{priorityLoading && <p className={styles.message} role="status">Building your ranked list...</p>}
 					{priorityError && <p className={styles.priorityError} role="alert">{priorityError}</p>}

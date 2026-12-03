@@ -17,6 +17,12 @@
 	font-weight: 600;
 }
 
+.outdated {
+	color: #9a5700;
+	font-size: 13px;
+	font-weight: 500;
+}
+
 .priorityItems {
 	display: grid;
 	gap: 10px;

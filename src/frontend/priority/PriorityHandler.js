@@ -98,6 +98,12 @@ export default class PriorityHandler {
       .slice(0, 10)
       .map(({ aiPosition, ...item }, index) => ({ ...item, rank: index + 1 }));
 
-    return new PriorityList({ items: ranked });
+    return new PriorityList({
+      items: ranked,
+      sourceAssignments: openAssignments.map((assignment) => ({
+        id: String(assignment.id ?? assignment._id),
+        updatedAt: assignment.updatedAt ? new Date(assignment.updatedAt).toISOString() : "",
+      })),
+    });
   }
 }

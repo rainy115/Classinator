@@ -160,9 +160,13 @@ export default function ClaudiaAssistant({ onAsk }) {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [isLoading, isOpen]);
 
-  async function askClaudia(nextQuestion) {
+  async function askClaudia(nextQuestion, isRetry = false) {
     const trimmedQuestion = nextQuestion.trim();
-    if (!trimmedQuestion || isLoading || hasSubmitted || hasSubmittedRef.current) return;
+    if (
+      !trimmedQuestion
+      || isLoading
+      || (!isRetry && (hasSubmitted || hasSubmittedRef.current))
+    ) return;
 
     hasSubmittedRef.current = true;
     setQuestion(trimmedQuestion);
@@ -262,6 +266,15 @@ export default function ClaudiaAssistant({ onAsk }) {
                 >
                   {isLoading && <p className={styles.loading}>Claudia is thinking...</p>}
                   {error && <p>{error}</p>}
+                  {error && !isLoading && (
+                    <button
+                      className={styles.retryButton}
+                      onClick={() => void askClaudia(question, true)}
+                      type="button"
+                    >
+                      Try again
+                    </button>
+                  )}
                   {!isLoading && !error && answer && (
                     <div className={styles.markdownAnswer}>{renderMarkdown(answer)}</div>
                   )}

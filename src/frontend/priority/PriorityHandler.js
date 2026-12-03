@@ -76,25 +76,6 @@ function readAiRecommendations(answer, assignments) {
     .map((item, index) => ({ ...item, aiPosition: index + 1 }));
 }
 
-function dueScore(assignment, now) {
-  const due = Date.parse(assignment.dueDate ?? assignment.dueAt ?? "");
-  if (!Number.isFinite(due)) return 0;
-  const daysLeft = Math.ceil((due - now.getTime()) / 86_400_000);
-  return Math.max(0, Math.min(40, 40 - Math.max(0, daysLeft) * 2));
-}
-
-function scoreAssignment(assignment, aiPosition, now) {
-  const priorityScores = { high: 30, medium: 20, low: 10 };
-  const priorityScore = priorityScores[String(assignment.priority ?? "Medium").toLowerCase()] ?? 20;
-  const difficulty = Number(assignment.difficulty);
-  const difficultyScore = Number.isFinite(difficulty)
-    ? Math.max(0, Math.min(20, difficulty * 2))
-    : 10;
-  const aiScore = aiPosition ? Math.max(0, 12 - (aiPosition - 1) * 2) : 0;
-
-  return dueScore(assignment, now) + priorityScore + difficultyScore + aiScore;
-}
-
 export default class PriorityHandler {
   createList(assignments, aiAnswer) {
     const openAssignments = assignments.filter((assignment) => !assignment.completed);
@@ -102,7 +83,6 @@ export default class PriorityHandler {
     const recommendationById = new Map(
       recommendations.map((item) => [String(item.assignment.id ?? item.assignment._id), item]),
     );
-    const now = new Date();
 
     const ranked = openAssignments.map((assignment) => {
       const recommendation = recommendationById.get(String(assignment.id ?? assignment._id));
@@ -111,16 +91,12 @@ export default class PriorityHandler {
         title: assignmentTitle(assignment),
         course: assignmentCourse(assignment),
         dueDate: assignment.dueDate ?? assignment.dueAt ?? "",
-        priority: assignment.priority ?? "Medium",
-        score: scoreAssignment(assignment, recommendation?.aiPosition, now),
         aiPosition: recommendation?.aiPosition ?? Number.MAX_SAFE_INTEGER,
-        reason: recommendation?.reason || "Ranked by deadline, priority, and difficulty.",
+        reason: recommendation?.reason || "Claudia did not include a reason for this ranking.",
       };
-    }).sort((first, second) =>
-      first.aiPosition - second.aiPosition
-      || second.score - first.score
-      || Date.parse(first.dueDate) - Date.parse(second.dueDate)
-    ).slice(0, 10).map(({ aiPosition, ...item }, index) => ({ ...item, rank: index + 1 }));
+    }).sort((first, second) => first.aiPosition - second.aiPosition)
+      .slice(0, 10)
+      .map(({ aiPosition, ...item }, index) => ({ ...item, rank: index + 1 }));
 
     return new PriorityList({ items: ranked });
   }

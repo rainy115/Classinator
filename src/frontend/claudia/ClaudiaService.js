@@ -1,8 +1,10 @@
-//Ricky - claudia business logic
+//Ricky - claudia business 
+//Shiv - added prompts and skills
 
 import { createAssignmentApi } from "../assignment/createAssignmentApi";
 import createEventApi from "../event/createEventApi";
 import GeminiClient from "./GeminiClient";
+import { buildPrompt, SKILLS } from "@/claudiaPrompts";
 
 function formatAssignment(assignment) {
   return `- ${assignment.course?.name}: ${assignment.title}, due ${assignment.dueDate}, priority ${assignment.priority}, difficulty ${assignment.difficulty}/10, notes: ${assignment.notes}`;
@@ -23,9 +25,18 @@ export default class ClaudiaService {
 
     const openAssignments = assignments.filter((assignment) => !assignment.completed);
 
-    const prompt = `You are Claudia, a study assistant for George Mason University students. Answer in a few short sentences, plain text, be intuitive for students and helpful.
+    const skillName = Object.keys(SKILLS).find(
+      (key) => SKILLS[key].question.toLowerCase() === question.trim().toLowerCase()
+    );
+
+    let prompt;
+
+    if (skillName) {
+      prompt = buildPrompt(skillName, openAssignments, events);
+    } else {
+      prompt = `You are Claudia, a study assistant for George Mason University students. Answer in a few short sentences, plain text, be intuitive for students and helpful.
 do not introduce yourself.
-Today is ${new Date().toDateString()}.
+  Today is ${new Date().toDateString()}.
 
 Assignments:
 ${openAssignments.map(formatAssignment).join("\n")}
@@ -34,6 +45,8 @@ Events:
 ${events.map(formatEvent).join("\n")}
 
 Question: ${question}`;
+    }
+
 
     return this.aiClient.ask(prompt);
   }

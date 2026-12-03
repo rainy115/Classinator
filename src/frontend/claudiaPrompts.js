@@ -17,8 +17,10 @@ export const SKILLS = {
 		instructions: `
 Review the student’s assignments. Determine which assignment should be completed first based on how soon the assignment is due, its priority level, and its difficulty if provided, otherwise infer based on the assignments title.
 Response format:
-Recommended Assignment: [Assignment title]
-Reason: [Brief Explanation]
+**Recommended Assignment:** [Assignment title]
+
+**Reason:** [Brief Explanation]
+Put the reason on its own line below the recommended assignment. Do not place both labels on the same line.
 
 If there are no unfinished assignments, explain that there is nothing to prioritize, and that the student is all caught up!
 	`

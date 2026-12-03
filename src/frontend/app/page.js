@@ -60,6 +60,13 @@ function dateTimeString(date) {
   return `${dateKey(date)}T${String(date.getHours()).padStart(2, "0")}:${String(date.getMinutes()).padStart(2, "0")}:00`;
 }
 
+function oneMinuteAfter(dateTime) {
+  const end = new Date(dateTime);
+  if (Number.isNaN(end.getTime())) return undefined;
+  end.setMinutes(end.getMinutes() + 1);
+  return dateTimeString(end);
+}
+
 function intervalsForDay(dayKey, events) {
   const day = dateFromKey(dayKey);
   const dayStart = day.getTime();
@@ -279,13 +286,17 @@ export default function Calendar() {
       color: "#6750A4",
     })),
 
-    ...assignments.map((assignment) => ({
-      id: `assignment-${assignment.id}`,
-      title: `${assignment.course}: ${assignment.title}`,
-      start: assignment.dueAt || assignment.dueDate,
-      color: assignment.completed ? "#9ba6a2" : "#28644f",
-      extendedProps: { type: "assignmentDue", assignmentId: assignment.id },
-    })),
+    ...assignments.map((assignment) => {
+      const dueAt = assignment.dueAt || assignment.dueDate;
+      return {
+        id: `assignment-${assignment.id}`,
+        title: `${assignment.course}: ${assignment.title}`,
+        start: dueAt,
+        ...(dueAt?.includes("T") ? { end: oneMinuteAfter(dueAt) } : {}),
+        color: assignment.completed ? "#9ba6a2" : "#28644f",
+        extendedProps: { type: "assignmentDue", assignmentId: assignment.id },
+      };
+    }),
     ...buildStudyCalendarEvents(assignments, events),
   ];
 
